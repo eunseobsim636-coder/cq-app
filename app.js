@@ -4,7 +4,7 @@ const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
 const fresh=()=>({days:DAYS.map(x=>({d:x.d,w:x.w,t:x.t,i:x.i.map(a=>({h:a[0],x:a[1],p:a[2]||"",m:""}))})),fav:{},memo:{},chk:{},mine:[],add:[]});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{S=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast("저장 공간이 부족해요")}};
-let off="저장하는 중이에요. 이 글이 완료로 바뀔 때까지 앱을 열어 두세요.",tab="plan",cat="food",sort="base",q="",di=0,pos=null,wx=null,pics={};
+let off="저장하는 중이에요. 이 글이 완료로 바뀔 때까지 앱을 열어 두세요.",tab="plan",cat="food",sub="",sort="base",q="",di=0,pos=null,wx=null,pics={};
 const today=new Date().toLocaleDateString("sv-SE");{const k=S.days.findIndex(x=>x.d===today);if(k>=0)di=k}
 const all=()=>[...PLACES,...S.mine],P=id=>all().find(p=>p.id===id);
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.className="on";clearTimeout(tt);tt=setTimeout(()=>t.className="",2200)}
@@ -25,17 +25,21 @@ const etaP=(p,d)=>p.ga&&d<.4?"걸어서 10분 안쪽":eta(d);
 const CN={food:"맛집 음식 식당",cafe:"카페 바 디저트",mas:"마사지 안마 발마사지 스파",place:"가볼 곳 관광 명소",club:"클럽 술집",mine:"내가 추가"};
 const fmt=d=>d<1?Math.round(d*1000)+"m":d.toFixed(1)+"km";
 const shots=p=>"https://www.bing.com/images/search?q="+encodeURIComponent((/重庆/.test(p.z)?"":"重庆 ")+p.z);
+// 사진 표시: 내 사진, 그 장소의 실제 사진, 비슷한 종류의 예시 사진
+const KIND=p=>pics[p.id]?["내 사진","my"]:!p.img?null:p.ex?["예시 사진","ex"]:["실제 장소","real"];
+const SUB=["해장","훠궈","면","만두","고기·꼬치","생선·해산물","사천요리","간식·디저트"];
+const need=()=>PLACES.filter(p=>(p.c==="food"||p.c==="cafe")&&(p.ex||!p.img)&&!pics[p.id]);
 function card(p){const my=pics[p.id],src=my||(p.img&&"img/"+p.img+".jpg"),d=dist(p);
-return `<article class="card" id="p-${p.id}"><div class="ph">${src?`<img src="${E(src)}" alt="${E(p.n)}${p.ex&&!my?" 예시 사진":""}" loading="lazy">`:""}${my?'<span class="tag">내 사진</span>':p.ex?'<span class="tag">예시 사진</span>':""}
+return `<article class="card" id="p-${p.id}"><div class="ph">${src?`<img src="${E(src)}" alt="${E(p.n)}${p.ex&&!my?" 예시 사진":""}" loading="lazy">`:""}${KIND(p)?`<span class="tag ${KIND(p)[1]}">${KIND(p)[0]}${KIND(p)[1]==="ex"?" (이곳 아님)":""}</span>`:""}
 <button class="heart" data-a="fav" data-id="${p.id}" aria-label="${S.fav[p.id]?"찜 해제":"찜하기"}" aria-pressed="${!!S.fav[p.id]}">${S.fav[p.id]?"♥":"♡"}</button></div>
 <div class="pad"><h3>${p.r?p.r+"위 ":""}${E(p.n)}</h3><div class="zh">${E(p.z)}</div><p>${E(p.d)}</p><ul class="facts">${(p.f||[]).map(x=>`<li><b>${E(x[0])}</b>${E(x[1])}</li>`).join("")}
-${p.p?`<li><b>가격</b>${E(p.p)}</li>`:p.c==="place"||p.c==="mine"?"":"<li><b>가격</b>확인 못 했어요</li>"}${p.s?`<li><b>평점</b>${E(p.s)}</li>`:""}${p.l?`<li><b>인스타</b>소개 글 좋아요 ${p.l.toLocaleString()}</li>`:""}${p.h?`<li><b>시간</b>${E(p.h)}</li>`:""}${d!=null?`<li><b>현 위치</b>${[etaP(p,d),p.ga&&d<.4?"":"직선 "+(p.ga?"약 ":"")+fmt(p.ga?Math.max(.1,Math.round(d*10)/10):d)].filter(Boolean).join(", ")}</li>`:""}${p.id==="hotel"?"":p.g&&eta(km(HOTEL,p.g))?`<li><b>숙소에서</b>${etaP(p,km(HOTEL,p.g))}</li>`:p.t?`<li><b>숙소에서</b>${/분/.test(p.t)&&!/편도/.test(p.t)?"택시 약 ":""}${E(p.t)}</li>`:""}${p.a?`<li><b>주소</b>${E(p.a)}</li>`:""}</ul>
+${p.p?`<li><b>가격</b>${E(p.p)}</li>`:p.c==="place"||p.c==="mine"?"":"<li><b>가격</b>확인 못 했어요</li>"}${p.s?`<li><b>평점</b>${E(p.s)}</li>`:""}${p.l?`<li><b>인스타</b>소개 글 좋아요 ${p.l.toLocaleString()}</li>`:""}${p.m?`<li><b>대표 메뉴</b>${E(p.m)}</li>`:""}${p.h?`<li><b>시간</b>${E(p.h)}</li>`:""}${d!=null?`<li><b>현 위치</b>${[etaP(p,d),p.ga&&d<.4?"":"직선 "+(p.ga?"약 ":"")+fmt(p.ga?Math.max(.1,Math.round(d*10)/10):d)].filter(Boolean).join(", ")}</li>`:""}${p.id==="hotel"?"":p.g&&eta(km(HOTEL,p.g))?`<li><b>숙소에서</b>${etaP(p,km(HOTEL,p.g))}</li>`:p.t?`<li><b>숙소에서</b>${/분/.test(p.t)&&!/편도/.test(p.t)?"택시 약 ":""}${E(p.t)}</li>`:""}${p.a?`<li><b>주소</b>${E(p.a)}</li>`:""}</ul>
 ${S.memo[p.id]?`<div class="memo">${E(S.memo[p.id])}</div>`:""}
-<div class="bs"><a class="b p" target="_blank" rel="noopener" href="${amap(p)}">고덕지도</a>${p.g&&!p.ga?`<a class="b" target="_blank" rel="noopener" href="${route(p)}">여기서 길찾기</a>`:""}<button class="b" data-a="taxi" data-id="${p.id}">기사님께 보여주기</button>${p.z&&p.c!=="mine"?`<a class="b" target="_blank" rel="noopener" href="${E(shots(p))}">실제 사진 검색</a>`:""}${p.ig?`<a class="b" target="_blank" rel="noopener" href="https://www.instagram.com/p/${p.ig}/">인스타에서 사진 보기</a>`:""}${p.u?`<a class="b" target="_blank" rel="noopener" href="https://kr.trip.com/restaurant/china/chongqing/detail/${p.u}/">트립닷컴에서 사진 보기</a>`:""}<button class="b" data-a="more" data-id="${p.id}">더보기</button></div></div></article>`}
+<div class="bs"><a class="b p" target="_blank" rel="noopener" href="${amap(p)}">고덕지도</a>${p.g&&!p.ga?`<a class="b" target="_blank" rel="noopener" href="${route(p)}">여기서 길찾기</a>`:""}<button class="b" data-a="taxi" data-id="${p.id}">기사님께 보여주기</button>${p.z&&p.c!=="mine"?`<a class="b" target="_blank" rel="noopener" href="${E(shots(p))}">실제 사진 검색</a>`:""}${p.ig?`<a class="b" target="_blank" rel="noopener" href="https://www.instagram.com/p/${p.ig}/">인스타에서 사진 보기</a>`:""}${p.u?`<a class="b" target="_blank" rel="noopener" href="https://kr.trip.com/restaurant/china/chongqing/detail/${p.u}/">트립닷컴에서 사진 보기</a>`:""}<button class="b" data-a="photo" data-id="${p.id}">${my?"사진 바꾸기":"사진 넣기"}</button><button class="b" data-a="more" data-id="${p.id}">더보기</button></div></div></article>`}
 // 바둑판 보기: 누르면 큰 카드가 창으로 열린다
 const isGrid=()=>S.view!=="big";
-const tile=p=>{const my=pics[p.id],src=my||(p.img&&"img/"+p.img+".jpg"),d=dist(p),w=p.w?p.w:d!=null?etaP(p,d):p.l?"♥ "+p.l.toLocaleString():p.p||"";
-return `<button class="tile" data-a="go" data-id="${p.id}"><span class="tp">${src?`<img src="${E(src)}" alt="" loading="lazy">`:""}${p.r?`<i>${p.r}</i>`:""}${S.fav[p.id]?'<i class="fv">♥</i>':""}</span><b>${E(p.n)}</b><small>${E(w)}</small></button>`};
+const tile=p=>{const my=pics[p.id],src=my||(p.img&&"img/"+p.img+".jpg"),d=dist(p),w=cat==="shoot"&&tab==="find"&&!q&&p.m?p.m:p.w?p.w:d!=null?[etaP(p,d),(p.ga?"약 ":"")+fmt(p.ga?Math.max(.1,Math.round(d*10)/10):d)].filter(Boolean).join(", "):p.l?"♥ "+p.l.toLocaleString():p.p||"";
+return `<button class="tile" data-a="go" data-id="${p.id}"><span class="tp">${src?`<img src="${E(src)}" alt="" loading="lazy">`:""}${p.r?`<i>${p.r}</i>`:""}${S.fav[p.id]?'<i class="fv">♥</i>':""}${KIND(p)?`<em class="${KIND(p)[1]}">${KIND(p)[0].slice(0,2)==="실제"?"실제 장소":KIND(p)[1]==="ex"?"예시":"내 사진"}</em>`:""}</span><b>${E(p.n)}</b><small>${E(w)}</small></button>`};
 const list=L=>`<div id="list" class="${isGrid()?"grid":""}">${L.map(isGrid()?tile:card).join("")||'<p class="sub">아직 없어요.</p>'}</div>`;
 const viewBtn=()=>`<div class="seg" role="group" aria-label="보기 방식"><button data-a="view" data-k="grid" aria-pressed="${isGrid()}">바둑판</button><button data-a="view" data-k="big" aria-pressed="${!isGrid()}">크게</button></div>`;
 const NORM="1월 평년 5~10도, 흐린 날이 많음";
@@ -45,7 +49,7 @@ return i>=0&&wx.d.temperature_2m_max[i]!=null?`예보: ${WC(wx.d.weather_code[i]
 async function getWx(){try{wx=JSON.parse(localStorage.getItem("cqwx")||"null")}catch{}
 try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=29.57&longitude=106.53&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FShanghai&forecast_days=16");if(!r.ok)return;wx={d:(await r.json()).daily,at:new Date().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})};localStorage.setItem("cqwx",JSON.stringify(wx));if(tab==="plan"&&!$("#dlg").open)draw()}catch{}}
 const locBtn=()=>`<button class="chip ${pos?"on":""}" data-a="loc">${pos?"내 위치 새로고침":"내 위치에서 걸리는 시간 보기"}</button>`;
-const words=p=>[p.n,p.z,p.d,p.a,p.p,CN[p.c],S.memo[p.id]].join(" ").toLowerCase();
+const words=p=>[p.n,p.z,p.d,p.a,p.p,p.m,(p.k||[]).join(" "),CN[p.c],S.memo[p.id]].join(" ").toLowerCase();
 const fly=d=>`<h2 id="fly">${E(FLY[d].t)}</h2><ol class="card steps">${FLY[d].s.map(x=>`<li><b>${E(x[0])}</b><p>${E(x[1])}</p></li>`).join("")}</ol><p class="sub">절차는 당일 공항 안내와 직원 말이 우선이에요. 말이 안 통하면 비상 탭의 회화를 보여주세요.</p>`;
 const V={
 plan(){const D=S.days[di],left=Math.round((new Date("2027-01-19")-new Date(today))/864e5);
@@ -53,13 +57,13 @@ return `<h1>충칭 여행</h1><p class="sub">2027년 1월 19일~25일${left>0?`,
 <div class="row">${S.days.map((x,i)=>`<button class="chip day ${i===di?"on":""}" data-a="day" data-i="${i}"><b>${+x.d.slice(8)}</b><small>${x.w}</small></button>`).join("")}</div>
 <h2>${E(D.t)}</h2><p>${weather(D.d)}</p><div class="card" style="margin-top:10px">${D.i.map((x,i)=>{const p=x.p&&P(x.p);return `<div class="it"><time>${E(x.h)}</time><div>${E(x.x)}${p?`<br><button class="lnk" data-a="go" data-id="${p.id}">${E(p.n)} 보기</button>`:""}${x.m?`<div class="memo">${E(x.m)}</div>`:""}</div><button class="e" data-a="edit" data-i="${i}" aria-label="${E(x.x)} 수정">수정</button></div>`}).join("")||'<p class="pad">비어 있어요. 아래에서 일정을 추가해 보세요.</p>'}</div>
 <div class="bs"><button class="b p" data-a="edit" data-i="-1">일정 추가</button><button class="b" data-a="title">제목 바꾸기</button></div>${FLY[D.d]?fly(D.d):""}`},
-find(){let L=cat==="fav"?all().filter(p=>S.fav[p.id]):cat==="mine"?S.mine:cat==="ig"?PLACES.filter(p=>p.l).sort((a,b)=>b.l-a.l):PLACES.filter(p=>p.c===cat&&p.id!=="hotel");
+find(){let L=cat==="fav"?all().filter(p=>S.fav[p.id]):cat==="mine"?S.mine:cat==="shoot"?need():cat==="food"&&sub?PLACES.filter(p=>p.k?.includes(sub)).sort((a,b)=>sub==="해장"?/^24|다음 날/.test(b.h)-/^24|다음 날/.test(a.h):0):cat==="ig"?PLACES.filter(p=>p.l).sort((a,b)=>b.l-a.l):PLACES.filter(p=>p.c===cat&&p.id!=="hotel");
 if(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);L=all().filter(p=>w.every(k=>words(p).includes(k)));const h=p=>w.every(k=>(p.n+" "+CN[p.c]).toLowerCase().includes(k))?0:1;L.sort((a,b)=>h(a)-h(b))}
 if(sort==="like")L=[...L].sort((a,b)=>(b.l||0)-(a.l||0));if(sort==="near")L=[...L].sort((a,b)=>(dist(a)??1e9)-(dist(b)??1e9));
 return `<h1>맛집과 가볼 곳</h1><input id="q" type="search" placeholder="마사지, 만두, 훠궈, 야경으로 검색" aria-label="검색" value="${E(q)}">
-<div class="row">${[["food","맛집"],["place","가볼 곳"],["mas","마사지"],["cafe","카페·바"],["ig","인스타 인기"],["fav","찜"],["mine","내가 추가"]].map(([k,n])=>`<button class="chip ${k===cat&&!q?"on":""}" data-a="cat" data-k="${k}">${n}</button>`).join("")}</div>
-<div class="row">${[["base","추천순"],["like","인스타 좋아요순"],["near","가까운 순"]].map(([k,n])=>`<button class="chip ${k===sort?"on":""}" data-a="sort" data-k="${k}">${n}</button>`).join("")}</div><div class="bs" style="margin:0 0 8px">${viewBtn()}${locBtn()}</div>
-<p class="sub" style="margin-bottom:10px">걸리는 시간은 거리로 계산한 어림값이에요. 정확한 시간은 고덕지도 버튼으로 보세요.${cat==="mas"&&!q?" 마사지 가격은 '부터' 가격이라 받기 전에 시간과 총액을 확인하세요.":""}</p>
+<div class="row">${[["food","맛집"],["place","가볼 곳"],["mas","마사지"],["cafe","카페·바"],["ig","인스타 인기"],["fav","찜"],["shoot","사진 찍을 곳"],["mine","내가 추가"]].map(([k,n])=>`<button class="chip ${k===cat&&!q?"on":""}" data-a="cat" data-k="${k}">${n}</button>`).join("")}</div>
+${cat==="food"&&!q?`<div class="row">${["",...SUB].map(k=>`<button class="chip s ${k===sub?"on":""}" data-a="sub" data-k="${k}">${k||"전체"}</button>`).join("")}</div>`:""}<div class="row">${[["base","추천순"],["like","인스타 좋아요순"],["near","가까운 순"]].map(([k,n])=>`<button class="chip ${k===sort?"on":""}" data-a="sort" data-k="${k}">${n}</button>`).join("")}</div><div class="bs" style="margin:0 0 8px">${viewBtn()}${locBtn()}</div>
+<p class="sub" style="margin-bottom:10px">걸리는 시간은 거리로 계산한 어림값이에요. 정확한 시간은 고덕지도 버튼으로 보세요.${cat==="mas"&&!q?" 마사지 가격은 '부터' 가격이라 받기 전에 시간과 총액을 확인하세요.":""}${cat==="food"&&sub==="해장"&&!q?" 영업시간은 트립닷컴 등에 적힌 시간이라, 새벽에 나가기 전에 고덕지도로 한 번 더 확인하세요.":""}${cat==="shoot"&&!q?` 아직 진짜 음식 사진이 없는 ${need().length}곳이에요. 이름 밑에 적힌 메뉴를 찍어서 '사진 넣기'를 누르면 목록에서 빠져요.`:""}</p>
 ${cat==="mine"&&!q?'<div class="bs" style="margin-bottom:14px"><button class="b p" data-a="newp">장소 추가</button></div>':""}${list(L)}`},
 club(){return `<h1>충칭 클럽 순위</h1><p class="sub">1~11위는 트립닷컴 2026년 12월 순위이고, 순위 없는 곳은 제가 더 찾은 곳이에요. 후기가 적으니 참고만 하세요. 사진은 모두 예시라 실제 모습은 고덕지도나 트립닷컴에서 보세요.</p>
 <p>여권 실물을 챙기고, 입장료와 최소 주문 금액을 들어가기 전에 물어보세요. 길에서 데려가려는 사람은 따라가지 말고, 술잔은 자리에 두고 다니지 마세요.</p><div class="bs" style="margin:0 0 14px"><a class="b" target="_blank" rel="noopener" href="https://kr.trip.com/toplist/tripbest/chongqing-best-clubs-100900005424/">트립닷컴 순위 원문</a>${viewBtn()}${locBtn()}</div>${isGrid()?'<p class="sub" style="margin-bottom:10px">바둑판의 사진은 예시이고, 누르면 자세한 내용과 고덕지도 버튼이 나와요.</p>':""}${list(PLACES.filter(p=>p.c==="club"))}`},
@@ -81,7 +85,7 @@ const dlg=$("#dlg"),open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()},close
 const copy=async t=>{try{await navigator.clipboard.writeText(t);toast("복사했어요")}catch{toast("복사가 안 돼요. 글자를 길게 눌러 주세요")}};
 function pick(fn,acc){const i=document.createElement("input");i.type="file";i.accept=acc;i.style.display="none";document.body.append(i);i.onchange=()=>{if(i.files[0])fn(i.files[0]);i.remove()};i.click()}
 const A={
-tab(b){tab=b.dataset.k;draw(1)},flyday(b){tab="plan";di=+b.dataset.i;draw();$("#fly")?.scrollIntoView()},day(b){di=+b.dataset.i;draw()},cat(b){cat=b.dataset.k;q="";draw()},x:close,
+tab(b){tab=b.dataset.k;draw(1)},flyday(b){tab="plan";di=+b.dataset.i;draw();$("#fly")?.scrollIntoView()},day(b){di=+b.dataset.i;draw()},cat(b){cat=b.dataset.k;sub="";q="";draw()},sub(b){sub=b.dataset.k;draw()},x:close,
 loc(){if(!navigator.geolocation)return toast("이 폰에서는 위치를 쓸 수 없어요");toast("위치를 찾고 있어요");navigator.geolocation.getCurrentPosition(r=>{pos=[r.coords.latitude,r.coords.longitude];draw();toast("현재 위치 기준으로 바꿨어요")},()=>toast("위치를 못 찾았어요. 설정에서 위치 권한을 켜 주세요"),{timeout:15000,enableHighAccuracy:true,maximumAge:30000})},
 sort(b){sort=b.dataset.k;draw();if(sort==="near"&&!pos)A.loc()},
 fav(b){const k=b.dataset.id;S.fav[k]?delete S.fav[k]:S.fav[k]=1;save();b.textContent=S.fav[k]?"♥":"♡";b.setAttribute("aria-pressed",!!S.fav[k]);b.setAttribute("aria-label",S.fav[k]?"찜 해제":"찜하기")},

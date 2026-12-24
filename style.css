@@ -42,3 +42,7 @@ dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width
 .tp i{position:absolute;left:5px;top:5px;min-width:24px;height:24px;border-radius:6px;background:#000b;color:#fff;font:700 14px/24px sans-serif;text-align:center}.tp i.fv{left:auto;right:5px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--card)}.seg button{border:0;background:none;color:var(--ink);padding:0 14px;min-height:44px;font-size:15px}.seg button[aria-pressed=true]{background:var(--red);color:var(--bg);font-weight:700}
 dialog .card{border:0;margin:-18px -18px 8px;border-radius:0}
+
+.tag.ex,.tp em.ex{background:#000b}.tag.real,.tp em.real{background:#14663f}.tag.my,.tp em.my{background:#1d4f91}
+.tp em{position:absolute;left:5px;bottom:5px;color:#fff;font:600 11px/18px sans-serif;border-radius:4px;padding:0 5px}
+.chip.s{font-size:14px;padding:8px 12px}
