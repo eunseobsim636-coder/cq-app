@@ -27,10 +27,16 @@ const fmt=d=>d<1?Math.round(d*1000)+"m":d.toFixed(1)+"km";
 function card(p){const my=pics[p.id],src=my||(p.img&&"img/"+p.img+".jpg"),d=dist(p);
 return `<article class="card" id="p-${p.id}"><div class="ph">${src?`<img src="${E(src)}" alt="${E(p.n)}${p.ex&&!my?" 예시 사진":""}" loading="lazy">`:""}${my?'<span class="tag">내 사진</span>':p.ex?'<span class="tag">예시 사진</span>':""}
 <button class="heart" data-a="fav" data-id="${p.id}" aria-label="${S.fav[p.id]?"찜 해제":"찜하기"}" aria-pressed="${!!S.fav[p.id]}">${S.fav[p.id]?"♥":"♡"}</button></div>
-<div class="pad"><h3>${p.r?p.r+"위 ":""}${E(p.n)}</h3><div class="zh">${E(p.z)}</div><p>${E(p.d)}</p><ul class="facts">
+<div class="pad"><h3>${p.r?p.r+"위 ":""}${E(p.n)}</h3><div class="zh">${E(p.z)}</div><p>${E(p.d)}</p><ul class="facts">${(p.f||[]).map(x=>`<li><b>${E(x[0])}</b>${E(x[1])}</li>`).join("")}
 ${p.p?`<li><b>가격</b>${E(p.p)}</li>`:p.c==="place"||p.c==="mine"?"":"<li><b>가격</b>확인 못 했어요</li>"}${p.s?`<li><b>평점</b>${E(p.s)}</li>`:""}${p.l?`<li><b>인스타</b>소개 글 좋아요 ${p.l.toLocaleString()}</li>`:""}${p.h?`<li><b>시간</b>${E(p.h)}</li>`:""}${d!=null?`<li><b>현 위치</b>${[etaP(p,d),p.ga&&d<.4?"":"직선 "+(p.ga?"약 ":"")+fmt(p.ga?Math.max(.1,Math.round(d*10)/10):d)].filter(Boolean).join(", ")}</li>`:""}${p.id==="hotel"?"":p.g&&eta(km(HOTEL,p.g))?`<li><b>숙소에서</b>${etaP(p,km(HOTEL,p.g))}</li>`:p.t?`<li><b>숙소에서</b>${/분/.test(p.t)&&!/편도/.test(p.t)?"택시 약 ":""}${E(p.t)}</li>`:""}${p.a?`<li><b>주소</b>${E(p.a)}</li>`:""}</ul>
 ${S.memo[p.id]?`<div class="memo">${E(S.memo[p.id])}</div>`:""}
-<div class="bs"><a class="b p" target="_blank" rel="noopener" href="${amap(p)}">고덕지도</a>${p.g&&!p.ga?`<a class="b" target="_blank" rel="noopener" href="${route(p)}">여기서 길찾기</a>`:""}<button class="b" data-a="taxi" data-id="${p.id}">기사님께 보여주기</button>${p.ig?`<a class="b" target="_blank" rel="noopener" href="https://www.instagram.com/p/${p.ig}/">인스타에서 사진 보기</a>`:""}<button class="b" data-a="more" data-id="${p.id}">더보기</button></div></div></article>`}
+<div class="bs"><a class="b p" target="_blank" rel="noopener" href="${amap(p)}">고덕지도</a>${p.g&&!p.ga?`<a class="b" target="_blank" rel="noopener" href="${route(p)}">여기서 길찾기</a>`:""}<button class="b" data-a="taxi" data-id="${p.id}">기사님께 보여주기</button>${p.ig?`<a class="b" target="_blank" rel="noopener" href="https://www.instagram.com/p/${p.ig}/">인스타에서 사진 보기</a>`:""}${p.u?`<a class="b" target="_blank" rel="noopener" href="https://kr.trip.com/restaurant/china/chongqing/detail/${p.u}/">트립닷컴에서 사진 보기</a>`:""}<button class="b" data-a="more" data-id="${p.id}">더보기</button></div></div></article>`}
+// 바둑판 보기: 누르면 큰 카드가 창으로 열린다
+const isGrid=()=>S.view!=="big";
+const tile=p=>{const my=pics[p.id],src=my||(p.img&&"img/"+p.img+".jpg"),d=dist(p),w=p.w?p.w:d!=null?etaP(p,d):p.l?"♥ "+p.l.toLocaleString():p.p||"";
+return `<button class="tile" data-a="go" data-id="${p.id}"><span class="tp">${src?`<img src="${E(src)}" alt="" loading="lazy">`:""}${p.r?`<i>${p.r}</i>`:""}${S.fav[p.id]?'<i class="fv">♥</i>':""}</span><b>${E(p.n)}</b><small>${E(w)}</small></button>`};
+const list=L=>`<div id="list" class="${isGrid()?"grid":""}">${L.map(isGrid()?tile:card).join("")||'<p class="sub">아직 없어요.</p>'}</div>`;
+const viewBtn=()=>`<div class="seg" role="group" aria-label="보기 방식"><button data-a="view" data-k="grid" aria-pressed="${isGrid()}">바둑판</button><button data-a="view" data-k="big" aria-pressed="${!isGrid()}">크게</button></div>`;
 const NORM="1월 평년 5~10도, 흐린 날이 많음";
 const WC=c=>c<1?"맑음":c<4?"구름":c<50?"안개":c<68||(c>79&&c<83)?"비":c<78||c>84&&c<87?"눈":"천둥 비";
 function weather(d){const i=wx?.d?.time?.indexOf(d)??-1;const fu=d==="2027-01-21"?" 선녀산은 영하라 두꺼운 패딩과 장갑.":"";
@@ -51,11 +57,11 @@ if(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);L=all().filter(p=>w.e
 if(sort==="like")L=[...L].sort((a,b)=>(b.l||0)-(a.l||0));if(sort==="near")L=[...L].sort((a,b)=>(dist(a)??1e9)-(dist(b)??1e9));
 return `<h1>맛집과 가볼 곳</h1><input id="q" type="search" placeholder="마사지, 만두, 훠궈, 야경으로 검색" aria-label="검색" value="${E(q)}">
 <div class="row">${[["food","맛집"],["place","가볼 곳"],["mas","마사지"],["cafe","카페·바"],["ig","인스타 인기"],["fav","찜"],["mine","내가 추가"]].map(([k,n])=>`<button class="chip ${k===cat&&!q?"on":""}" data-a="cat" data-k="${k}">${n}</button>`).join("")}</div>
-<div class="row">${[["base","추천순"],["like","인스타 좋아요순"],["near","가까운 순"]].map(([k,n])=>`<button class="chip ${k===sort?"on":""}" data-a="sort" data-k="${k}">${n}</button>`).join("")}</div><div class="bs" style="margin:0 0 8px">${locBtn()}</div>
+<div class="row">${[["base","추천순"],["like","인스타 좋아요순"],["near","가까운 순"]].map(([k,n])=>`<button class="chip ${k===sort?"on":""}" data-a="sort" data-k="${k}">${n}</button>`).join("")}</div><div class="bs" style="margin:0 0 8px">${viewBtn()}${locBtn()}</div>
 <p class="sub" style="margin-bottom:10px">걸리는 시간은 거리로 계산한 어림값이에요. 정확한 시간은 고덕지도 버튼으로 보세요.${cat==="mas"&&!q?" 마사지 가격은 '부터' 가격이라 받기 전에 시간과 총액을 확인하세요.":""}</p>
-${cat==="mine"&&!q?'<div class="bs" style="margin-bottom:14px"><button class="b p" data-a="newp">장소 추가</button></div>':""}<div id="list">${L.map(card).join("")||'<p class="sub">아직 없어요.</p>'}</div>`},
-club(){return `<h1>충칭 클럽 순위</h1><p class="sub">트립닷컴 2026년 12월 24일 순위예요. 후기가 1~7개뿐이라 참고만 하세요. 사진은 모두 예시라 실제 모습은 고덕지도나 트립닷컴에서 보세요.</p>
-<p>여권 실물을 챙기고, 입장료와 최소 주문 금액을 들어가기 전에 물어보세요. 길에서 데려가려는 사람은 따라가지 말고, 술잔은 자리에 두고 다니지 마세요.</p><div class="bs" style="margin:0 0 14px"><a class="b" target="_blank" rel="noopener" href="https://kr.trip.com/toplist/tripbest/chongqing-best-clubs-100900005424/">트립닷컴 순위 원문</a>${locBtn()}</div>${PLACES.filter(p=>p.c==="club").map(card).join("")}`},
+${cat==="mine"&&!q?'<div class="bs" style="margin-bottom:14px"><button class="b p" data-a="newp">장소 추가</button></div>':""}${list(L)}`},
+club(){return `<h1>충칭 클럽 순위</h1><p class="sub">1~11위는 트립닷컴 2026년 12월 순위이고, 순위 없는 곳은 제가 더 찾은 곳이에요. 후기가 적으니 참고만 하세요. 사진은 모두 예시라 실제 모습은 고덕지도나 트립닷컴에서 보세요.</p>
+<p>여권 실물을 챙기고, 입장료와 최소 주문 금액을 들어가기 전에 물어보세요. 길에서 데려가려는 사람은 따라가지 말고, 술잔은 자리에 두고 다니지 마세요.</p><div class="bs" style="margin:0 0 14px"><a class="b" target="_blank" rel="noopener" href="https://kr.trip.com/toplist/tripbest/chongqing-best-clubs-100900005424/">트립닷컴 순위 원문</a>${viewBtn()}${locBtn()}</div>${isGrid()?'<p class="sub" style="margin-bottom:10px">바둑판의 사진은 예시이고, 누르면 자세한 내용과 고덕지도 버튼이 나와요.</p>':""}${list(PLACES.filter(p=>p.c==="club"))}`},
 prep(){const g={};[...CHECK,...S.add.map(x=>["내가 추가",x])].forEach(([a,b])=>(g[a]??=[]).push(b));
 return `<h1>준비</h1><p><b>오프라인 준비:</b> ${off}</p><h2>비행기 경유</h2><div class="bs"><button class="b p" data-a="flyday" data-i="0">갈 때: 지난 경유</button><button class="b p" data-a="flyday" data-i="6">올 때: 칭다오 경유</button></div><h2>입국신고서</h2><div class="card pad"><p>중국 온라인 입국신고서는 무료예요. 입국 전에 작성하고 나온 QR을 캡처해 두세요. 못 했으면 도착해서 공항에서 써도 돼요.</p><p class="sub">여권번호, 항공편, 숙소 주소가 필요해요. 처음 내리는 지난 기준으로 적어요. 돈을 내라는 사이트는 가짜예요. 무비자는 30일 이내, 2028년 12월 31일까지로 안내돼 있어요.</p>
 <div class="bs"><a class="b p" target="_blank" rel="noopener" href="https://s.nia.gov.cn/ArrivalCardFillingPC/">공식 작성 페이지</a><button class="b" data-a="taxi" data-id="hotel">숙소 중국어 주소</button></div></div>
@@ -78,6 +84,7 @@ tab(b){tab=b.dataset.k;draw(1)},flyday(b){tab="plan";di=+b.dataset.i;draw();$("#
 loc(){if(!navigator.geolocation)return toast("이 폰에서는 위치를 쓸 수 없어요");toast("위치를 찾고 있어요");navigator.geolocation.getCurrentPosition(r=>{pos=[r.coords.latitude,r.coords.longitude];draw();toast("현재 위치 기준으로 바꿨어요")},()=>toast("위치를 못 찾았어요. 설정에서 위치 권한을 켜 주세요"),{timeout:15000,enableHighAccuracy:true,maximumAge:30000})},
 sort(b){sort=b.dataset.k;draw();if(sort==="near"&&!pos)A.loc()},
 fav(b){const k=b.dataset.id;S.fav[k]?delete S.fav[k]:S.fav[k]=1;save();b.textContent=S.fav[k]?"♥":"♡";b.setAttribute("aria-pressed",!!S.fav[k]);b.setAttribute("aria-label",S.fav[k]?"찜 해제":"찜하기")},
+view(b){S.view=b.dataset.k;save();const y=scrollY;draw();scrollTo(0,y)},
 go(b){const p=P(b.dataset.id);open(card(p)+X)},
 taxi(b){const p=P(b.dataset.id);open(`<p class="sub">请带我去这里，谢谢！ (여기로 가 주세요)</p><div class="big">${E(p.z||p.n)}</div><div class="big" style="font-size:25px">${E(p.a||"")}</div><div class="bs"><button class="b p" data-a="copy" data-t="${E((p.z||p.n)+" "+(p.a||""))}">복사</button>${X}</div>`)},
 copy(b){copy(b.dataset.t)},
