@@ -1,7 +1,7 @@
 "use strict";
 const $=s=>document.querySelector(s),KEY="cq1";
 const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fresh=()=>({days:DAYS.map(x=>({d:x.d,w:x.w,t:x.t,i:x.i.map(a=>({h:a[0],x:a[1],p:a[2]||"",m:""}))})),fav:{},memo:{},chk:{},mine:[],add:[]});
+const fresh=()=>({days:DAYS.map(x=>({d:x.d,w:x.w,t:x.t,i:x.i.map(a=>({h:a[0],x:a[1],p:a[2]||"",m:""}))})),fav:{},memo:{},chk:{},mine:[],add:[],pay:[],nm:["나","일행"]});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{S=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{toast("저장 공간이 부족해요")}};
 let off="저장하는 중이에요. 이 글이 완료로 바뀔 때까지 앱을 열어 두세요.",tab="prep",cat="food",sub="",sort="star",q="",di=0,pos=null,wx=null,pics={};
@@ -17,7 +17,7 @@ const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),EU=encodeURIComponent;
 const amap=p=>{if(!IOS)return amapWeb(p);const z=p.z||p.n;return "iosamap://poi?sourceApplication=cqtrip&name="+EU(p.g||/重庆/.test(z)?z:"重庆 "+z)+(p.g?`&lat1=${(p.g[0]+.04).toFixed(5)}&lon1=${(p.g[1]-.04).toFixed(5)}&lat2=${(p.g[0]-.04).toFixed(5)}&lon2=${(p.g[1]+.04).toFixed(5)}&dev=1`:"")};
 const TG=IOS?"":' target="_blank" rel="noopener"';
 const amapWeb=p=>"https://uri.amap.com/search?keyword="+encodeURIComponent(p.z||p.n)+"&city="+encodeURIComponent("重庆")+"&view=map&src=cqtrip&callnative=1";
-const route=p=>IOS?`iosamap://path?sourceApplication=cqtrip&dlat=${p.g[0]}&dlon=${p.g[1]}&dname=${EU(p.z||p.n)}&dev=1&t=1`:`https://uri.amap.com/navigation?to=${p.g[1]},${p.g[0]},${encodeURIComponent(p.z)}&mode=bus&coordinate=wgs84&src=cqtrip&callnative=1`;
+const route=p=>IOS?`iosamap://path?sourceApplication=cqtrip&dlat=${p.g[0]}&dlon=${p.g[1]}&dname=${EU(p.z||p.n)}&dev=1&t=0`:`https://uri.amap.com/navigation?to=${p.g[1]},${p.g[0]},${encodeURIComponent(p.z)}&mode=car&coordinate=wgs84&src=cqtrip&callnative=1`;
 const km=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371};
 const dist=p=>pos&&p.g?km(pos,p.g):null;
 const HOTEL=PLACES[0].g;
@@ -57,7 +57,7 @@ async function getWx(){try{wx=JSON.parse(localStorage.getItem("cqwx")||"null")}c
 try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=29.57&longitude=106.53&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FShanghai&forecast_days=16");if(!r.ok)return;wx={d:(await r.json()).daily,at:new Date().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})};localStorage.setItem("cqwx",JSON.stringify(wx));if(tab==="plan"&&!$("#dlg").open)draw()}catch{}}
 const locBtn=()=>`<button class="chip ${pos?"on":""}" data-a="loc">${pos?"내 위치 새로고침":"내 위치에서 걸리는 시간 보기"}</button>`;
 const words=p=>[p.n,p.ty,p.z,p.d,p.a,p.p,p.m,(p.k||[]).join(" "),CN[p.c],S.memo[p.id]].join(" ").toLowerCase();
-const fly=d=>`<h2 id="fly">${E(FLY[d].t)}</h2><ol class="line steps">${FLY[d].s.map(x=>`<li><b>${E(x[0])}</b>${x[1].split("|").map(t=>`<p>${E(t)}</p>`).join("")}${(x[2]||[]).map(k=>k==="hotel"?`<button class="b" data-a="taxi" data-id="hotel">숙소 주소 보여주기</button>`:`<button class="b" data-a="phr" data-i="${k}">${E(PHR[k][0])}</button>`).join("")}</li>`).join("")}</ol><p class="sub">절차는 당일 공항 안내와 직원 말이 우선이에요. 말이 안 통하면 비상 탭의 회화를 보여주세요.</p>`;
+const fly=d=>`<h2 id="fly">${E(FLY[d].t)}</h2><ol class="line steps">${FLY[d].s.map(x=>`<li><b>${E(x[0])}</b>${x[1].split("|").map(t=>`<p>${E(t)}</p>`).join("")}${(x[2]||[]).map(k=>k==="hotel"?`<button class="b" data-a="taxi" data-id="hotel">숙소 주소 보여주기</button>`:`<button class="b" data-a="phr" data-i="${k}">${E(PHR[k][0])}</button>`).join("")}</li>`).join("")}</ol><p class="sub">절차는 당일 공항 안내와 직원 말이 우선이에요. 말이 안 통하면 회화·비상 탭의 말을 보여주세요.</p>`;
 const hero=(img,h,sub,x="",c="")=>`<header class="hero ${c}">${img?`<img src="img/${img}.jpg" alt="">`:""}<span class="cq" aria-hidden="true">重庆</span><div><h1>${h}</h1>${sub?`<p>${sub}</p>`:""}${x}</div></header>`;
 const DIMG=["guanyinqiao_night","chongqing_night_panorama","wulong","club_lasers","nanbin_riverside","jiefangbei_square","chongqing_night_skyline"];
 const cats=()=>`<div class="row">${[["food","맛집"],["place","가볼 곳"],["deli","배달"],["buy","사 갈 것"],["mas","마사지"],["cafe","카페·바"],["top","별점 높은 곳"],["fav","찜"],["shoot","사진 찍을 곳"],["mine","내가 추가"]].map(([k,n])=>`<button class="chip ${k===cat&&!q?"on":""}" data-a="cat" data-k="${k}">${n}</button>`).join("")}</div>`;
@@ -71,6 +71,15 @@ const deli=()=>{const H=P("hotel"),N=PLACES.filter(p=>p.c==="food"&&p.g&&p.z&&km
 ${DELI.map(([k,L])=>`<h2>${k}</h2><div class="card">${L.map(x=>drow(...x)).join("")}</div>`).join("")}
 <h2>숙소 근처 식당에서 시키기</h2><p class="sub">걸어갈 만한 거리에 있는 별점 높은 곳이에요. 배달을 하는지는 메이투안에서 확인하세요.</p><div class="card">${N.map(p=>drow(p.n,p.z,p.m&&!p.mg?p.m:p.ty,"")).join("")}</div>
 <p class="sub" style="margin-top:18px">사진은 모두 예시예요. 가게마다 최소 주문 금액과 배달비가 달라요.</p>`};
+// 돈: a 금액, c 통화(cny/krw), r 적을 때 환율, by 낸 사람(0/1), fo 누구 몫(0/1, 2는 반반), set 정산으로 주고받은 돈
+let fxr={r:199.4,t:"2026년 12월 24일"};try{const x=JSON.parse(localStorage.getItem("cqrate"));if(x?.r>0)fxr=x}catch{}
+const W=n=>Math.round(n).toLocaleString("ko-KR"),num=s=>{const n=parseFloat(String(s).replace(/[,\s]/g,""));return n>0&&isFinite(n)?n:0};
+const mok=k=>(S.nm[k]==="나"?"내":S.nm[k])+" 몫";
+const won=x=>x.c==="cny"?x.a*x.r:x.a;
+// 양수면 둘째 사람이 첫째 사람에게 줄 돈
+const net=()=>S.pay.reduce((s,x)=>s+(x.by===x.fo?0:won(x)*(x.fo===2?.5:1)*(x.by===0?1:-1)),0);
+async function getRate(){try{const j=await(await fetch("https://open.er-api.com/v6/latest/CNY")).json(),k=j.rates?.KRW,t=new Date(j.time_last_update_unix*1000);if(!(k>50&&k<1000))return;fxr={r:k,t:`${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일`};localStorage.setItem("cqrate",JSON.stringify(fxr));if(tab==="money"&&!dlg.open&&!$("#fc")?.value&&!$("#fk")?.value)draw()}catch{}}
+document.addEventListener("input",e=>{const v=num(e.target.value);if(e.target.id==="fc")$("#fk").value=v?W(v*fxr.r):"";if(e.target.id==="fk")$("#fc").value=v?(v/fxr.r).toFixed(1):""});
 const V={
 plan(){const D=S.days[di],left=Math.round((new Date("2027-01-19")-new Date(today))/864e5);
 return `${hero(DIMG[di]||DIMG[0],E(D.t),`1월 ${+D.d.slice(8)}일 ${D.w}요일${left>0?`, 출발까지 ${left}일`:""}`)}
@@ -104,9 +113,15 @@ sos(){const c=(n,t,h)=>`<a class="call" href="tel:${t}"><span>${n}<br><span clas
 return `${hero("","비상, 회화","번호를 누르면 전화가 걸려요","","s")}<div class="card">${c("중국 경찰","110","도난, 폭행, 위급 상황")}${c("구급차","120","다치거나 아플 때")}${c("화재","119","중국 소방")}${c("영사콜센터","+82-2-3210-0404","24시간, 한국어")}${c("주중 한국대사관 긴급","+86-186-1173-0089","24시간, 사건사고")}</div>
 <h2>여권을 잃어버렸을 때</h2><p>경찰(110)에 분실 신고를 하고, 영사콜센터에 전화해 안내를 받으세요.</p>
 <div class="bs"><button class="b p" data-a="taxi" data-id="hotel">숙소 주소 크게 보기</button></div>
-<h2>회화</h2><p class="sub">누르면 크게 보여줄 수 있어요.</p><div class="card">${PHR.map((x,i)=>`<button class="call" style="width:100%;background:none;border-width:1px 0 0;text-align:left" data-a="phr" data-i="${i}"><span>${x[0]}<br><span class="zh">${x[1]} (${x[2]})</span></span></button>`).join("")}</div>`}};
-const ICO={prep:"M9 11l3 3 8-8M20 12v7H4V5h11",plan:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",find:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5",club:"M4 4h16l-8 9zM12 13v7M8 20h8",sos:"M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4c0 2-2 3-3 3C10 20 4 13 3 6c0-1 1-3 3-3z"};
-function draw(top){$("#v").innerHTML=V[tab]();$("#nav").innerHTML=[["prep","준비"],["plan","일정"],["find","찾기"],["club","클럽"],["sos","비상"]].map(([k,n])=>`<button class="${k===tab?"on":""}" data-a="tab" data-k="${k}"${k===tab?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>${n}</button>`).join("");if(top)scrollTo(0,0)}
+<h2>회화</h2><p class="sub">누르면 크게 보여줄 수 있어요.</p>${["식당","택시","숙소, 배달","쇼핑, 마사지","공항","급할 때"].map(g=>`<h3 style="margin:18px 0 8px">${g}</h3><div class="card">${PHR.map((x,i)=>x[3]!==g?"":`<button class="call" style="width:100%;background:none;border-width:1px 0 0;text-align:left" data-a="phr" data-i="${i}"><span>${x[0]}<br><span class="zh">${x[1]} (${x[2]})</span></span></button>`).join("")}</div>`).join("")}`},
+money(){const L=S.pay,n=net(),sp=L.filter(x=>!x.set),tot=sp.reduce((s,x)=>s+won(x),0),sh=[0,1].map(k=>sp.reduce((s,x)=>s+(x.fo===2?won(x)/2:x.fo===k?won(x):0),0));
+return `${hero("","돈 계산, 정산","위안을 원화로 바꾸고 둘이 쓴 돈을 나눠요","","s")}
+<h2>위안 ↔ 원</h2><div class="card pad"><div class="fx"><label class="f">위안<input id="fc" inputmode="decimal" autocomplete="off" placeholder="100"></label><label class="f">원<input id="fk" inputmode="decimal" autocomplete="off" placeholder="${W(100*fxr.r)}"></label></div><p class="sub">1위안 = ${fxr.r.toFixed(1)}원, ${E(fxr.t)} 기준. 카드 수수료는 빠진 값이에요.</p><p class="sub">${[10,30,50,100,300].map(v=>`${v}위안 ${W(v*fxr.r)}원`).join(", ")}</p></div>
+<h2>정산</h2><div class="card pad">${Math.abs(n)<1?`<p><b>${L.length?"주고받을 돈이 없어요":"아직 적은 돈이 없어요"}</b></p>`:`<p class="sub">${E(S.nm[n>0?1:0])} → ${E(S.nm[n>0?0:1])}</p><div class="sum">${W(Math.abs(n))}원</div><p class="sub">약 ${(Math.abs(n)/fxr.r).toFixed(1)}위안</p>`}${sp.length?`<ul class="facts"><li><b>총 쓴 돈</b>${W(tot)}원</li>${[0,1].map(k=>`<li><b>${E(mok(k))}</b>${W(sh[k])}원</li>`).join("")}</ul>`:""}<div class="bs"><button class="b p" data-a="pay" data-i="-1">쓴 돈 적기</button>${Math.abs(n)<1?"":'<button class="b" data-a="settle">돈 주고받았어요</button>'}<button class="b" data-a="names">이름 바꾸기</button></div></div>
+${L.length?`<h2>적은 내용</h2><div class="card">${L.map((x,i)=>({x,i})).sort((p,q)=>q.x.d.localeCompare(p.x.d)||q.i-p.i).map(({x,i})=>`<button class="call pay" data-a="pay" data-i="${i}"><span>${E(x.x)}<br><span class="sub">${+x.d.slice(5,7)}월 ${+x.d.slice(8)}일, ${x.set?`${E(S.nm[x.by])} → ${E(S.nm[x.fo])}`:`낸 사람 ${E(S.nm[x.by])}, ${x.fo===2?"반반":E(mok(x.fo))}`}</span></span><b>${x.c==="cny"?`${x.a.toLocaleString("ko-KR")}위안<small>${W(won(x))}원</small>`:W(x.a)+"원"}</b></button>`).join("")}</div>`:""}
+<p class="sub" style="margin-top:18px">적은 내용은 이 폰에만 저장돼요. 한 명이 맡아서 적으세요. 적을 때의 환율로 계산해요.</p><p class="sub"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:inherit">Rates By Exchange Rate API</a></p>`}};
+const ICO={money:"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M16 13.500h2",prep:"M9 11l3 3 8-8M20 12v7H4V5h11",plan:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",find:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5",club:"M4 4h16l-8 9zM12 13v7M8 20h8",sos:"M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4c0 2-2 3-3 3C10 20 4 13 3 6c0-1 1-3 3-3z"};
+function draw(top){$("#v").innerHTML=V[tab]();$("#nav").innerHTML=[["prep","준비"],["plan","일정"],["find","찾기"],["club","클럽"],["money","돈"],["sos","회화·비상"]].map(([k,n])=>`<button class="${k===tab?"on":""}" data-a="tab" data-k="${k}"${k===tab?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>${n}</button>`).join("");if(top)scrollTo(0,0)}
 const dlg=$("#dlg"),open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()},close=()=>dlg.close(),X='<button class="b" data-a="x">닫기</button>';
 const copy=async t=>{try{await navigator.clipboard.writeText(t);toast("복사했어요")}catch{toast("복사가 안 돼요. 글자를 길게 눌러 주세요")}};
 function pick(fn,acc){const i=document.createElement("input");i.type="file";i.accept=acc;i.style.display="none";document.body.append(i);i.onchange=()=>{if(i.files[0])fn(i.files[0]);i.remove()};i.click()}
@@ -119,6 +134,14 @@ view(b){S.view=b.dataset.k;save();const y=scrollY;draw();scrollTo(0,y)},
 go(b){const p=P(b.dataset.id);open(card(p)+X)},
 taxi(b){const p=P(b.dataset.id);open(`<p class="sub">请带我去这里，谢谢！ (여기로 가 주세요)</p><div class="big">${E(p.z||p.n)}</div><div class="big" style="font-size:25px">${E(p.a||"")}</div><div class="bs"><button class="b p" data-a="copy" data-t="${E((p.z||p.n)+" "+(p.a||""))}">복사</button>${X}</div>`)},
 copy(b){copy(b.dataset.t)},
+pay(b){const i=+b.dataset.i,x=S.pay[i]||{c:"cny",by:0,fo:2,d:today,x:"",a:""},o=(v,t,s)=>`<option value="${v}" ${v===s?"selected":""}>${E(t)}</option>`;
+if(x.set)return open(`<h3>${E(x.x)}</h3><p>${E(S.nm[x.by])} → ${E(S.nm[x.fo])}, ${W(won(x))}원</p><div class="bs"><button class="b d" data-a="dpay" data-i="${i}">삭제</button>${X}</div>`);
+open(`<h3>${i<0?"쓴 돈 적기":"쓴 돈 수정"}</h3><label class="f">어디에 썼나요<input id="px" value="${E(x.x)}" placeholder="훠궈"></label><div class="fx"><label class="f">금액<input id="pa" inputmode="decimal" autocomplete="off" value="${x.a}"></label><label class="f">돈 종류<select id="pc">${o("cny","위안",x.c)}${o("krw","원",x.c)}</select></label></div><label class="f">낸 사람<select id="pb">${o(0,S.nm[0],x.by)}${o(1,S.nm[1],x.by)}</select></label><label class="f">누구 몫인가요<select id="pf">${o(2,"둘이 반반",x.fo)}${o(0,mok(0),x.fo)}${o(1,mok(1),x.fo)}</select></label><label class="f">날짜<input id="pd" type="date" value="${E(x.d)}"></label><div class="bs"><button class="b p" data-a="spay" data-i="${i}">저장</button>${i>=0?`<button class="b d" data-a="dpay" data-i="${i}">삭제</button>`:""}${X}</div>`)},
+spay(b){const i=+b.dataset.i,a=num($("#pa").value);if(!a)return toast("금액을 숫자로 적어 주세요");const x={x:$("#px").value.trim()||"쓴 돈",a,c:$("#pc").value,r:S.pay[i]?.r||fxr.r,by:+$("#pb").value,fo:+$("#pf").value,d:$("#pd").value||today};i>=0?S.pay[i]=x:S.pay.push(x);save();close();draw();toast("저장했어요")},
+dpay(b){if(!confirm("이 내용을 지울까요?"))return;S.pay.splice(+b.dataset.i,1);save();close();draw()},
+settle(){const n=net(),k=n>0?1:0;if(!confirm(`${S.nm[k]} → ${S.nm[1-k]}, ${W(Math.abs(n))}원을 주고받은 걸로 적을까요?`))return;S.pay.push({x:"정산",a:Math.abs(n),c:"krw",by:k,fo:1-k,d:today,set:1});save();draw();toast("정산했어요")},
+names(){open(`<h3>이름 바꾸기</h3>${[0,1].map(k=>`<label class="f">${k?"둘째":"첫째"} 사람<input id="nm${k}" value="${E(S.nm[k])}"></label>`).join("")}<div class="bs"><button class="b p" data-a="snames">저장</button>${X}</div>`)},
+snames(){S.nm=[0,1].map(k=>$("#nm"+k).value.trim()||["나","일행"][k]);save();close();draw()},
 mt(b){copy(b.dataset.t)},
 show(b){open(`<p class="sub">我想买这个，请问在哪里？ (이걸 사고 싶은데 어디 있나요?)</p><div class="big">${E(b.dataset.t)}</div>${X}`)},
 phr(b){const x=PHR[b.dataset.i];open(`<p class="sub">${x[0]}</p><div class="big">${x[1]}</div><p>${x[2]}</p>${X}`)},
@@ -145,5 +168,5 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)
 document.addEventListener("change",e=>{const k=e.target.dataset?.c;if(k){e.target.checked?S.chk[k]=1:delete S.chk[k];save();if($("#pn")){const L=[...CHECK.map(x=>x[1]),...S.add],n=L.filter(x=>S.chk[x]).length;$("#pn").textContent=`${L.length}개 중 ${n}개 했어요`;$(".bar i").style.width=Math.round(n/L.length*100)+"%"}}});
 const search=e=>{if(e.target.id!=="q")return;q=e.target.value;const t=document.createElement("div");t.innerHTML=V.find();$("#list").replaceWith(t.querySelector("#list"))};document.addEventListener("input",search);
 dlg.addEventListener("close",()=>{dlg.innerHTML="";if(tab==="find"||tab==="club"){const y=scrollY;draw();scrollTo(0,y)}});
-loadPics().then(()=>draw());getWx();
+loadPics().then(()=>draw());getWx();getRate();
 if("serviceWorker"in navigator){if(navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener("controllerchange",()=>toast("새 내용을 받았어요. 앱을 껐다 켜면 보여요"));const done=()=>{off="완료. 인터넷이 없어도 열려요.";if(tab==="prep"&&!dlg.open)draw()};navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(done).catch(()=>{if(navigator.serviceWorker.controller)done();else{off="아직 안 됐어요. 인터넷이 될 때 앱을 다시 열어 주세요.";if(tab==="prep")draw()}})}navigator.storage?.persist?.();
