@@ -11,7 +11,12 @@ let tt;function toast(m){const t=$("#toast");t.textContent=m;t.className="on";cl
 // 내 사진은 이 폰의 IndexedDB에만 저장
 const DB=new Promise((ok,no)=>{const r=indexedDB.open("cq",1);r.onupgradeneeded=()=>r.result.createObjectStore("pic");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=async(m,f)=>{const s=(await DB).transaction("pic",m).objectStore("pic"),r=f(s);return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})};
-async function loadPics(){try{const k=await tx("readonly",s=>s.getAllKeys()),v=await tx("readonly",s=>s.getAll());pics={};k.forEach((x,i)=>pics[x]=v[i])}catch{}}
+// 예약 캡처. 같은 저장소에 "doc:칸:시각" 이름으로 넣고, 개인정보라 백업 파일에는 넣지 않는다
+let docs={},from="prep";const DOC=[["go","가는 항공권","1월 19일, 인천에서 충칭"],["back","오는 항공권","1월 25일, 충칭에서 인천"],["stay","숙소 예약 확정서","중국어 주소가 보이게 캡처하세요"],["entry","입국신고서 QR","작성하고 나온 QR 화면"],["ins","여행자보험","보험증과 긴급 전화번호"],["tour","우룽, 입장권, 기차","투어나 기차를 예약했을 때"],["etc","그 밖의 것","무엇이든 넣어 두세요"]];
+const inDoc=k=>Object.keys(docs).filter(x=>x.startsWith("doc:"+k+":")).sort();
+// QR이 흐려지지 않게 5MB까지는 원본 그대로 둔다
+const keepImg=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image;i.onerror=()=>{URL.revokeObjectURL(u);no()};i.onload=()=>{if(f.size<=5e6){URL.revokeObjectURL(u);const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f);return}const s=Math.min(1,3000/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.92))};i.src=u});
+async function loadPics(){try{const k=await tx("readonly",s=>s.getAllKeys()),v=await tx("readonly",s=>s.getAll());pics={};docs={};k.forEach((x,i)=>(String(x).startsWith("doc:")?docs:pics)[x]=v[i])}catch{}}
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image;i.onload=()=>{const r=Math.min(1,1100/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*r;c.height=i.height*r;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.78))};i.onerror=no;i.src=u})}
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),EU=encodeURIComponent;
 const amap=p=>{if(!IOS)return amapWeb(p);const z=p.z||p.n;return "iosamap://poi?sourceApplication=cqtrip&name="+EU(p.g||/重庆/.test(z)?z:"重庆 "+z)+(p.g?`&lat1=${(p.g[0]+.04).toFixed(5)}&lon1=${(p.g[1]-.04).toFixed(5)}&lat2=${(p.g[0]-.04).toFixed(5)}&lon2=${(p.g[1]+.04).toFixed(5)}&dev=1`:"")};
@@ -80,11 +85,15 @@ const won=x=>x.c==="cny"?x.a*x.r:x.a;
 const net=()=>S.pay.reduce((s,x)=>s+(x.by===x.fo?0:won(x)*(x.fo===2?.5:1)*(x.by===0?1:-1)),0);
 async function getRate(){try{const j=await(await fetch("https://open.er-api.com/v6/latest/CNY")).json(),k=j.rates?.KRW,t=new Date(j.time_last_update_unix*1000);if(!(k>50&&k<1000))return;fxr={r:k,t:`${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일`};localStorage.setItem("cqrate",JSON.stringify(fxr));if(tab==="money"&&!dlg.open&&!$("#fc")?.value&&!$("#fk")?.value)draw()}catch{}}
 document.addEventListener("input",e=>{const v=num(e.target.value);if(e.target.id==="fc")$("#fk").value=v?W(v*fxr.r):"";if(e.target.id==="fk")$("#fc").value=v?(v/fxr.r).toFixed(1):""});
+const docBtn=()=>{const n=Object.keys(docs).length;return `<button class="docb" data-a="docs"><span><b>예약 모아두기</b><small>항공권, 숙소, 입국신고서 QR</small></span><b>${n?n+"장":"넣기"}</b></button>`};
 const V={
+docs(){return `${hero("","예약 모아두기","인터넷이 없어도 바로 꺼내 볼 수 있어요","","s")}<div class="bs" style="margin:0 0 14px"><button class="b" data-a="tab" data-k="${from}">뒤로</button></div>
+<p class="note">이 폰에만 저장되고 인터넷에는 안 올라가요. 일행은 자기 폰에 따로 넣어야 해요. 폰에서 앱을 지우면 같이 사라지니 원본 캡처도 사진첩에 남겨 두세요.</p>
+${DOC.map(([k,n,h])=>`<div class="card pad dc"><div class="dh"><div><b>${n}</b><p class="sub">${h}</p></div><button class="b" data-a="adoc" data-k="${k}">넣기</button></div>${inDoc(k).length?`<div class="dg">${inDoc(k).map((x,i)=>`<button data-a="vdoc" data-id="${E(x)}" aria-label="${n} ${i+1}번째 크게 보기"><img src="${E(docs[x])}" alt=""></button>`).join("")}</div>`:""}</div>`).join("")}<p class="sub">PDF는 넣을 수 없으니 화면을 캡처해서 넣어 주세요.</p>`},
 plan(){const D=S.days[di],left=Math.round((new Date("2027-01-19")-new Date(today))/864e5);
 return `${hero(DIMG[di]||DIMG[0],E(D.t),`1월 ${+D.d.slice(8)}일 ${D.w}요일${left>0?`, 출발까지 ${left}일`:""}`)}
 <div class="row days">${S.days.map((x,i)=>`<button class="chip day ${i===di?"on":""}" data-a="day" data-i="${i}"><b>${+x.d.slice(8)}</b><small>${x.w}</small></button>`).join("")}</div>
-<p class="wx">${weather(D.d)}</p><div class="line">${D.i.map((x,i)=>{const p=x.p&&P(x.p);return `<div class="it"><time>${E(x.h)}</time><div>${E(x.x)}${p?`<br><button class="lnk" data-a="go" data-id="${p.id}">${E(p.n)} 보기</button>`:""}${x.m?`<div class="memo">${E(x.m)}</div>`:""}</div><button class="e" data-a="edit" data-i="${i}" aria-label="${E(x.x)} 수정">수정</button></div>`}).join("")||'<p class="pad">비어 있어요. 아래에서 일정을 추가해 보세요.</p>'}</div>
+<p class="wx">${weather(D.d)}</p>${docBtn()}<div class="line">${D.i.map((x,i)=>{const p=x.p&&P(x.p);return `<div class="it"><time>${E(x.h)}</time><div>${E(x.x)}${p?`<br><button class="lnk" data-a="go" data-id="${p.id}">${E(p.n)} 보기</button>`:""}${x.m?`<div class="memo">${E(x.m)}</div>`:""}</div><button class="e" data-a="edit" data-i="${i}" aria-label="${E(x.x)} 수정">수정</button></div>`}).join("")||'<p class="pad">비어 있어요. 아래에서 일정을 추가해 보세요.</p>'}</div>
 <div class="bs"><button class="b p" data-a="edit" data-i="-1">일정 추가</button><button class="b" data-a="title">제목 바꾸기</button></div>${FLY[D.d]?fly(D.d):""}`},
 find(){let L=cat==="fav"?all().filter(p=>S.fav[p.id]):cat==="mine"?S.mine:cat==="shoot"?need():cat==="food"&&sub?PLACES.filter(p=>p.k?.includes(sub)).sort((a,b)=>sub==="해장"?/^24|다음 날/.test(b.h)-/^24|다음 날/.test(a.h)||byStar(a,b):0):cat==="top"?PLACES.filter(p=>star(p)>=4.5&&revs(p)>=30).sort((a,b)=>star(b)-star(a)||revs(b)-revs(a)):PLACES.filter(p=>p.c===cat&&p.id!=="hotel");
 if(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);L=all().filter(p=>w.every(k=>words(p).includes(k)));const h=p=>w.every(k=>(p.n+" "+CN[p.c]).toLowerCase().includes(k))?0:1;L.sort((a,b)=>h(a)-h(b))}
@@ -100,13 +109,13 @@ prep(){const g={},left=Math.round((new Date("2027-01-19")-new Date(today))/864e5
 const box=x=>`<label class="c"><input type="checkbox" data-c="${E(x)}" ${S.chk[x]?"checked":""}><span>${E(x)}</span></label>`;
 return `${hero("chongqing_night_panorama",left>0?`충칭까지 ${left}일`:"충칭 여행","2027년 1월 19일 화요일 ~ 25일 월요일",`<div class="prog"><div class="bar"><i style="width:${Math.round(n/L.length*100)}%"></i></div><b id="pn">${L.length}개 중 ${n}개 했어요</b></div>`)}
 <div class="two"><button data-a="flyday" data-i="0"><b>갈 때 환승</b><span>인천에서 숙소에 짐 풀 때까지</span></button><button data-a="flyday" data-i="6"><b>올 때 환승</b><span>숙소에서 인천까지</span></button></div>
-<h2>깔아야 할 앱</h2><p class="sub">한국에서 미리 깔고 로그인까지 해 두세요. 중국에서는 인증 문자를 받기 어려울 수 있어요.</p><div class="card">${APPS.map(x=>`<div class="app"><div><b>${E(x[0])}</b><p class="sub">${E(x[1])}</p></div><a class="b" target="_blank" rel="noopener" href="https://apps.apple.com/kr/app/id${x[2]}" aria-label="${E(x[0])} 앱스토어에서 받기">받기</a></div>`).join("")}</div>
+${docBtn()}<h2>깔아야 할 앱</h2><p class="sub">한국에서 미리 깔고 로그인까지 해 두세요. 중국에서는 인증 문자를 받기 어려울 수 있어요.</p><div class="card">${APPS.map(x=>`<div class="app"><div><b>${E(x[0])}</b><p class="sub">${E(x[1])}</p></div><a class="b" target="_blank" rel="noopener" href="https://apps.apple.com/kr/app/id${x[2]}" aria-label="${E(x[0])} 앱스토어에서 받기">받기</a></div>`).join("")}</div>
 ${Object.entries(g).map(([k,v])=>`<h2>${k==="지금"?"지금 할 일":k==="짐"?"짐 싸기":k}</h2><div class="card">${v.map(box).join("")}</div>`).join("")}
 <div class="bs"><button class="b p" data-a="addc">준비물 추가</button></div>
 <h2>입국신고서</h2><div class="card pad"><p>중국 온라인 입국신고서는 무료예요. 입국 전에 작성하고 나온 QR을 캡처해 두세요. 못 했으면 도착해서 공항에서 써도 돼요.</p><p class="sub">여권번호, 항공편, 숙소 주소가 필요해요. 처음 내리는 지난 기준으로 적어요. 돈을 내라는 사이트는 가짜예요. 무비자는 30일 이내, 2028년 12월 31일까지로 안내돼 있어요.</p>
 <div class="bs"><a class="b p" target="_blank" rel="noopener" href="https://s.nia.gov.cn/ArrivalCardFillingPC/">공식 작성 페이지</a><button class="b" data-a="taxi" data-id="hotel">숙소 중국어 주소</button></div></div>
 <p style="margin-top:20px"><b>오프라인 준비:</b> ${off}</p>
-<h2>백업</h2><p class="sub">수정한 내용은 이 폰에만 저장돼요. 앱을 지우면 사라지니 가끔 백업하세요. 백업 파일을 일행 폰에서 불러오면 똑같이 볼 수 있어요.</p>
+<h2>백업</h2><p class="sub">수정한 내용은 이 폰에만 저장돼요. 예약 캡처는 개인정보라 백업 파일에 안 들어가요. 앱을 지우면 사라지니 가끔 백업하세요. 백업 파일을 일행 폰에서 불러오면 똑같이 볼 수 있어요.</p>
 <div class="bs"><button class="b" data-a="exp">백업 파일 만들기</button><button class="b" data-a="imp">불러오기</button><button class="b d" data-a="reset">일정 처음으로</button></div>
 <h2>사진 출처</h2><p class="sub">무료 이용이 허락된 사진이고, 화면에 맞게 줄이거나 잘랐어요.</p><p class="sub">${CREDITS.map(c=>`<a href="${E(c[3])}" target="_blank" rel="noopener" style="color:inherit">${E(c[0])}</a>: ${E(c[1])}, ${E(c[2])}`).join("<br>")}</p><p class="sub">날씨: Open-Meteo.com</p>`},
 sos(){const c=(n,t,h)=>`<a class="call" href="tel:${t}"><span>${n}<br><span class="sub">${h}</span></span><b>${t}</b></a>`;
@@ -122,10 +131,14 @@ ${L.length?`<h2>적은 내용</h2><div class="card">${L.map((x,i)=>({x,i})).sort
 <p class="sub" style="margin-top:18px">적은 내용은 이 폰에만 저장돼요. 한 명이 맡아서 적으세요. 적을 때의 환율로 계산해요.</p><p class="sub"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener" style="color:inherit">Rates By Exchange Rate API</a></p>`}};
 const ICO={money:"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M16 13.500h2",prep:"M9 11l3 3 8-8M20 12v7H4V5h11",plan:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",find:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5",club:"M4 4h16l-8 9zM12 13v7M8 20h8",sos:"M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4c0 2-2 3-3 3C10 20 4 13 3 6c0-1 1-3 3-3z"};
 function draw(top){$("#v").innerHTML=V[tab]();$("#nav").innerHTML=[["prep","준비"],["plan","일정"],["find","찾기"],["club","클럽"],["money","돈"],["sos","회화·비상"]].map(([k,n])=>`<button class="${k===tab?"on":""}" data-a="tab" data-k="${k}"${k===tab?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>${n}</button>`).join("");if(top)scrollTo(0,0)}
-const dlg=$("#dlg"),open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()},close=()=>dlg.close(),X='<button class="b" data-a="x">닫기</button>';
+const dlg=$("#dlg"),open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0},close=()=>dlg.close(),X='<button class="b" data-a="x">닫기</button>';
 const copy=async t=>{try{await navigator.clipboard.writeText(t);toast("복사했어요")}catch{toast("복사가 안 돼요. 글자를 길게 눌러 주세요")}};
 function pick(fn,acc){const i=document.createElement("input");i.type="file";i.accept=acc;i.style.display="none";document.body.append(i);i.onchange=()=>{if(i.files[0])fn(i.files[0]);i.remove()};i.click()}
 const A={
+docs(){from=tab;tab="docs";draw(1)},
+adoc(b){const k=b.dataset.k;pick(async f=>{try{const v=await keepImg(f),id=`doc:${k}:${Date.now()}`;await tx("readwrite",s=>s.put(v,id));docs[id]=v;draw();toast("넣었어요")}catch{toast("저장하지 못했어요. 캡처한 사진으로 넣어 주세요")}},"image/*")},
+vdoc(b){const id=b.dataset.id,n=DOC.find(x=>x[0]===id.split(":")[1])?.[1]||"";open(`<h3>${E(n)}</h3><img class="full" src="${E(docs[id])}" alt="${E(n)}"><div class="bs">${X}<button class="b d" data-a="ddoc" data-id="${E(id)}">삭제</button></div>`)},
+async ddoc(b){if(!confirm("이 캡처를 지울까요?"))return;await tx("readwrite",s=>s.delete(b.dataset.id));delete docs[b.dataset.id];close();draw();toast("지웠어요")},
 tab(b){tab=b.dataset.k;draw(1)},flyday(b){tab="plan";di=+b.dataset.i;draw();$("#fly")?.scrollIntoView()},day(b){di=+b.dataset.i;draw()},cat(b){cat=b.dataset.k;sub="";q="";draw()},sub(b){sub=b.dataset.k;draw();if(b.className==="more")scrollTo(0,0)},x:close,
 loc(){if(!navigator.geolocation)return toast("이 폰에서는 위치를 쓸 수 없어요");toast("위치를 찾고 있어요");navigator.geolocation.getCurrentPosition(r=>{pos=[r.coords.latitude,r.coords.longitude];draw();toast("현재 위치 기준으로 바꿨어요")},()=>toast("위치를 못 찾았어요. 설정에서 위치 권한을 켜 주세요"),{timeout:15000,enableHighAccuracy:true,maximumAge:30000})},
 sort(b){sort=b.dataset.k;draw();if(sort==="near"&&!pos)A.loc()},
@@ -162,7 +175,7 @@ delp(b){if(!confirm("이 장소를 지울까요?"))return;const id=b.dataset.id;
 addc(){open(`<label class="f">준비물<input id="nc"></label><div class="bs"><button class="b p" data-a="sc">추가</button>${X}</div>`)},
 sc(){const v=$("#nc").value.trim();if(v){S.add.push(v);save()}close();draw()},
 async exp(){const f=new File([JSON.stringify({cq:1,S,pics})],"충칭여행-백업.json",{type:"application/json"});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();toast("백업 파일을 만들었어요")},
-imp(){pick(async f=>{try{const j=JSON.parse(await f.text());if(j.cq!==1||!Array.isArray(j.S?.days))throw 0;if(!confirm("지금 내용을 백업 파일 내용으로 바꿀까요?"))return;S=Object.assign(fresh(),j.S);save();await tx("readwrite",s=>s.clear());for(const k in j.pics||{})if(/^data:image\/jpeg;base64,/.test(j.pics[k]))await tx("readwrite",s=>s.put(j.pics[k],k));await loadPics();di=0;draw(1);toast("불러왔어요")}catch{toast("이 앱의 백업 파일이 아니에요")}},".json,application/json")},
+imp(){pick(async f=>{try{const j=JSON.parse(await f.text());if(j.cq!==1||!Array.isArray(j.S?.days))throw 0;if(!confirm("지금 내용을 백업 파일 내용으로 바꿀까요?"))return;S=Object.assign(fresh(),j.S);save();for(const k in pics)await tx("readwrite",s=>s.delete(k));for(const k in j.pics||{})if(!k.startsWith("doc:")&&/^data:image\/jpeg;base64,/.test(j.pics[k]))await tx("readwrite",s=>s.put(j.pics[k],k));await loadPics();di=0;draw(1);toast("불러왔어요")}catch{toast("이 앱의 백업 파일이 아니에요")}},".json,application/json")},
 reset(){if(!confirm("일정만 처음 상태로 돌릴까요? 찜, 메모, 사진은 남아요."))return;S.days=fresh().days;save();toast("처음 일정으로 돌렸어요")}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)A[b.dataset.a]?.(b);else if(e.target===dlg)close()});
 document.addEventListener("change",e=>{const k=e.target.dataset?.c;if(k){e.target.checked?S.chk[k]=1:delete S.chk[k];save();if($("#pn")){const L=[...CHECK.map(x=>x[1]),...S.add],n=L.filter(x=>S.chk[x]).length;$("#pn").textContent=`${L.length}개 중 ${n}개 했어요`;$(".bar i").style.width=Math.round(n/L.length*100)+"%"}}});
