@@ -113,3 +113,4 @@ dialog .card .bs .b.p{flex:1 1 100%;justify-content:center;min-height:52px;font-
 .card .fx input{background:var(--bg);border-color:transparent}.sum{letter-spacing:-.04em;font-size:36px}
 @media(prefers-reduced-motion:no-preference){dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}.tile,.pl,.b,.chip{transition:transform .12s}.tile:active,.pl:active,.b:active,.chip:active{transform:scale(.97)}}@keyframes up{from{transform:translateY(60px);opacity:0}}
 a.b{font-weight:600}.b.p{font-weight:700}dialog .ph img{height:236px}
+.tools select{-webkit-appearance:none;appearance:none;height:44px;line-height:28px;padding:8px 32px 8px 15px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 13px center/11px}.tools{margin-bottom:16px}
