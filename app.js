@@ -38,7 +38,7 @@ const CN={food:"맛집 음식 식당",cafe:"카페 바 디저트",mas:"마사지
 const fmt=d=>d<1?Math.round(d*1000)+"m":d.toFixed(1)+"km";
 const shots=p=>"https://www.bing.com/images/search?q="+encodeURIComponent((/重庆/.test(p.z)?"":"重庆 ")+p.z);
 // 사진 표시: 내 사진, 그 장소의 실제 사진, 비슷한 종류의 예시 사진
-const KIND=p=>pics[p.id]?[...[["내 사진","my"],["가게 사진 캡처","my"],["같은 체인 사진","ex"],["맞는 가게인지 확인 안 됨","my"]][+S.pk?.[p.id]||0]]:!p.img?null:p.ex?[p.ch?"같은 체인":"예시 사진","ex"]:["실제 장소","real"];
+const KIND=p=>pics[p.id]?[...[["내 사진","my"],[p.c==="place"?"실제 장소":"가게 사진 캡처","my"],["같은 체인 사진","ex"],["맞는 가게인지 확인 안 됨","my"]][+S.pk?.[p.id]||0]]:!p.img?null:p.ex?[p.ch?"같은 체인":"예시 사진","ex"]:["실제 장소","real"];
 const SUB=["해장","훠궈","면","만두","고기·꼬치","생선·해산물","사천요리","중국 다른 지방","한식·일식","양식","간식·디저트","흑진주"];
 const need=()=>PLACES.filter(p=>(p.c==="food"||p.c==="cafe")&&(p.ex||!p.img)&&!pics[p.id]);
 const rate=p=>{const x=RATE[p.id];return x?`★${x[0].toFixed(1)}${x[1]?` (후기 ${x[1]>=250&&x[2]==="바이두"?"250+":x[1].toLocaleString()})`:""}`:""};
