@@ -49,7 +49,7 @@ const PLACES=[
 {id:"shua",ty:"칵테일 바",m:"칵테일",mg:1,g:[29.56747,106.58486],c:"cafe",n:"SHUA 루프탑 바",z:"SHUA耍·高空露台餐厅酒吧",a:"重庆市渝中区长江滨江路2号来福士洲际酒店42楼",img:"cocktail_red",ex:1,ig:"DXEDqlTDqdY",l:27,p:"",d:"래플스시티 인터컨티넨탈 42층 야경 칵테일 바"},
 {id:"jinri",g:[29.5798,106.5401],ga:1,c:"place",n:"금일상점 스티커사진",z:"今日商店 塔坪",img:"photo_sticker_booth",ex:1,ig:"DenzeE3zugJ",l:776,p:"스티커사진 약 6천 원",d:"빈티지, 소품, 사진관을 합친 가게. 관음교 타핑 골목이라 숙소에서 가까워요"},
 {id:"dongjiaxi",c:"place",n:"둥자시 벼룩시장",z:"董家溪跳蚤市场",img:"gyq",ex:1,ig:"DdlTE1pygHS",l:119,p:"무료",d:"빈티지 디카, 소품, 옷이 많은 시장. 흥정 가능"},
-{id:"limsi",c:"place",n:"대한민국 임시정부 청사",z:"重庆大韩民国临时政府旧址陈列馆",img:"jfb",ex:1,ig:"DVuwOqOk6tj",l:3096,p:"",d:"임시정부의 마지막 청사. 운영 시간과 휴관일은 가기 전에 확인"},
+{id:"limsi",g:[29.55893,106.56546],ga:1,a:"重庆市渝中区七星岗 莲花池38号",c:"place",n:"대한민국 임시정부 청사",z:"重庆大韩民国临时政府旧址陈列馆",img:"real_limsi",ig:"DVuwOqOk6tj",l:3096,p:"",d:"임시정부의 마지막 청사. 운영 시간과 휴관일은 가기 전에 확인"},
 // 마사지: 관음교 가격은 360지도 '부터' 가격
 {id:"m1",g:[29.5793,106.5332],ga:1,c:"mas",n:"이바서우 맹인안마 (최저가)",z:"一把手高级盲人按摩(观音桥总店)",a:"重庆市江北区建北一支路8号2单元新上海大厦B座10-9",img:"foot_massage_hands",ex:1,p:"54위안부터",s:"360지도 후기 292개",d:"찾은 곳 중 제일 싸요. 시각장애인 안마사의 지압 위주. 건물 10층"},
 {id:"m2",g:[29.5822,106.5378],c:"mas",n:"미징 (숙소 같은 건물)",z:"觅境·日式足浴推拿馆",a:"重庆市江北区北城天街九街万汇中心2栋21-4",img:"foot_massage_hands",ex:1,p:"125위안부터",s:"360지도 후기 273개",d:"숙소가 있는 2동의 21층이라 제일 편해요. 일본풍 족욕과 추나"},
@@ -296,7 +296,7 @@ const PLACES=[
 {id:"pipashan",c:"place",n:"비파산공원",z:"枇杷山公园",a:"重庆市渝中区枇杷山正街74号",img:"real_pipashan",p:"무료",h:"24시간",d:"시내가 내려다보이는 언덕 공원"},
 {id:"grandtheatre",g:[29.57274,106.57748],c:"place",n:"충칭대극장 (홍야동 정면 야경)",z:"重庆大剧院",a:"江北城街道文华街东路2号",img:"grand_theatre",h:"09:00~18:00",d:"강 건너에서 홍야동을 정면으로 보는 자리"},
 {id:"yunduan",g:[29.5606,106.579],ga:1,c:"place",n:"윈돤즈옌 전망대",z:"重庆云端之眼观景平台",a:"重庆市渝中区新华路201号联合国际写字楼67楼",img:"chongqing_night_skyline",ex:1,p:"60~70위안",h:"09:30~22:30",d:"해방비 근처 67층 전망대"},
-{id:"huixian",g:[29.5625,106.5752],ga:1,c:"place",n:"후이셴러우 전망대",z:"会仙楼观景台",a:"重庆市渝中区民族路188号WFC环球金融购物中心LG",img:"chongqing_night_skyline",ex:1,p:"118위안",h:"09:30~22:00",d:"해방비 WFC 73~75층 전망대"},
+{id:"huixian",g:[29.5625,106.5752],ga:1,c:"place",n:"후이셴러우 전망대",z:"会仙楼观景台",a:"重庆市渝中区民族路188号WFC环球金融购物中心LG",img:"real_wfc",p:"118위안",h:"09:30~22:00",d:"해방비 WFC 73~75층 전망대. 사진은 건물 밖 모습"},
 {id:"tansuo",g:[29.56755,106.58312],c:"place",n:"래플스시티 탐색선 전망대",z:"来福士探索舱",a:"重庆市渝中区朝天门街道接圣街8号重庆来福士F1",img:"raffles",p:"128위안",h:"10:00~22:00",d:"래플스시티 하늘다리의 전망대. 두 강이 만나는 곳이 보여요"},
 {id:"chaotianmen",g:[29.56552,106.58579],c:"place",n:"조천문 광장",z:"朝天门广场",a:"重庆市渝中区长江滨江路",img:"real_chaotianmen",p:"무료",d:"두 강이 만나는 광장. 유람선 타는 곳과 가까워요"},
 {id:"jiaotong",g:[29.48872,106.54311],c:"place",n:"교통찻집",z:"交通茶馆",a:"重庆市九龙坡区黄桷坪街道黄桷坪街4号",img:"tea_house_garden",ex:1,h:"07:00~19:00",d:"옛 모습 그대로인 동네 찻집. 사진 찍으러 많이 가요"},
@@ -313,7 +313,7 @@ const PLACES=[
 {id:"renmin",g:[29.5595,106.5735],ga:1,c:"place",n:"인민공원",z:"重庆人民公园",a:"公园路1号",img:"tea_house_garden",ex:1,p:"무료",h:"10:00~21:00",d:"해방비 근처의 작은 도심 공원"},
 {id:"maanshan",c:"place",n:"마안산 골목",z:"马鞍山堂里",a:"重庆市渝中区学田塆正街与枣子岚垭正街交汇处北110米",img:"shancheng",ex:1,p:"무료",h:"24시간",d:"옛 주택가를 고친 언덕 골목"},
 {id:"diyiti",g:[29.555,106.574],ga:1,c:"place",n:"산성 제일계단",z:"山城重庆第一梯",a:"重庆市渝中区凯旋路22号",img:"shancheng",ex:1,p:"무료",h:"07:00~22:00",d:"충칭다운 긴 계단길"},
-{id:"hongyan",c:"place",n:"홍옌혁명기념관",z:"红岩革命纪念馆",a:"重庆市渝中区化龙桥街道红岩村52号",h:"09:00~17:00",d:"중국 근현대사 기념관"},
+{id:"hongyan",g:[29.55679,106.49581],ga:1,img:"real_hongyan",c:"place",n:"홍옌혁명기념관",z:"红岩革命纪念馆",a:"重庆市渝中区化龙桥街道红岩村52号",h:"09:00~17:00",d:"중국 근현대사 기념관"},
 {id:"huangjueya",c:"place",n:"황줴야 옛거리",z:"黄桷垭老街",a:"重庆市南岸区崇文路(邮电大学对面)",img:"ciqikou",ex:1,p:"무료",h:"24시간",d:"난산 쪽의 옛거리. 비파원 훠궈와 묶기 좋아요"},
 {id:"longji",c:"place",n:"난산 룽지산",z:"南山龙脊山",a:"湖滨路",img:"nanshan",ex:1,h:"24시간",d:"난산 능선을 걸으며 시내를 내려다보는 길"},
 {id:"liangjianghui",c:"place",n:"량장후이 전망대",z:"两江汇观景台",a:"长嘉汇",img:"chongqing_night_skyline",ex:1,h:"24시간",d:"두 강이 만나는 곳을 보는 전망대"},
@@ -334,6 +334,23 @@ const PLACES=[
 {id:"ktv",g:[29.5765,106.53],ga:1,c:"place",n:"창샹 노래방 (관음교)",z:"唱想KTV(观音桥店)",a:"建新南路苏宁易购6楼（观音桥地标观光巨屏下方邮政银行旁电梯6楼）",h:"24시간",d:"숙소 근처 중국식 노래방"},
 {id:"xingguang",g:[29.58,106.5285],ga:1,c:"place",n:"싱광68 광장",z:"星光68广场",a:"重庆市两江新区观音桥街道洋河一路68号",img:"guanyinqiao_night",ex:1,p:"무료",h:"10:00~22:00",d:"숙소 근처 쇼핑몰. 식당과 브런치집이 많아요"},
 {id:"tianjie",g:[29.5802,106.5298],ga:1,c:"place",n:"베이청톈제 쇼핑몰",z:"北城天街购物广场",a:"重庆市两江新区北城天街6、8、10号",img:"guanyinqiao_night",ex:1,p:"무료",h:"월~목, 일 10:00~22:00 금·토 10:00~22:30",d:"숙소 바로 옆 큰 쇼핑몰. 식당이 아주 많아요"},
+{id:"gwangbok",g:[29.55895,106.57593],ga:1,c:"place",n:"한국광복군 총사령부 터",z:"韩国光复军总司令部旧址",img:"real_gwangbok",d:"해방비 근처에 있는 한국광복군 총사령부 건물. 임시정부 청사와 같이 보기 좋아요. 안을 볼 수 있는지와 시간은 확인 못 했어요"},
+{id:"gugong",g:[29.56863,106.59059],ga:1,c:"place",n:"고궁 문물 남천 기념관 (난빈루)",z:"重庆故宫文物南迁纪念馆",a:"重庆市南岸区南滨路 慈云老街1号",img:"real_gugong",d:"전쟁 때 베이징 고궁의 보물을 숨겼던 강변 창고. 8개 건물에 전시실과 카페가 있어요. 여는 시간은 확인 못 했어요"},
+{id:"crown",g:[29.55354,106.54511],ga:1,c:"place",n:"황관 대에스컬레이터",z:"重庆皇冠大扶梯",a:"重庆市渝中区两路口 中山三路107号 皇冠大厦1层",img:"real_crown",p:"2위안",h:"06:45~21:45 (조금 다를 수 있음)",d:"길이 112m짜리 긴 에스컬레이터. 충칭기차역과 량루커우를 이어요"},
+{id:"halfcliff",c:"place",n:"반산애선 절벽 산책로",z:"半山崖线步道",img:"real_halfcliff",p:"무료",d:"절벽을 따라 난 산책로. 어링공원과 리즈바 근처를 지나서 일부만 걸어도 돼요. 비 온 뒤에는 미끄러우니 조심하세요"},
+{id:"jianchuan",c:"place",n:"젠촨박물관 (방공호 박물관)",z:"重庆建川博物馆聚落",a:"重庆市九龙坡区谢家湾街道付家沟1号",p:"약 45위안부터",h:"08:30~17:30",d:"산속 방공호를 이어서 만든 박물관. 비 오는 날 좋아요. 가격과 시간은 2023년 글 기준"},
+{id:"industrial",c:"place",n:"충칭공업박물관",z:"重庆工业博物馆",a:"重庆市大渡口区义渡路999号",img:"real_industrial",p:"무료",h:"09:00~17:00 (월요일 휴관)",d:"옛 제철소 자리의 박물관. 굴뚝과 큰 기계가 남아 있어 사진 찍기 좋아요. 밖의 공원은 19시까지"},
+{id:"botanical",g:[29.5597,106.62796],ga:1,c:"place",n:"난산식물원",z:"重庆市南山植物园",a:"重庆市南岸区南山植物园路101号",img:"real_botanical",h:"09:00~17:00",d:"유리 온실과 매화밭이 있는 식물원. 1월에는 매화가 덜 피었을 수 있어요. 난산 전망대와 묶기 좋아요. 사진은 2011년 모습"},
+{id:"cathedral",g:[29.56044,106.56635],ga:1,c:"place",n:"성요셉 성당 (약슬당)",z:"重庆若瑟堂",a:"重庆市渝中区民生路272号 若瑟堂巷",img:"real_cathedral",p:"무료",d:"해방비 근처 골목의 오래된 성당. 미사는 평일 07:30, 일요일 07:00과 08:30으로 나와 있어요"},
+{id:"stilwell",c:"place",n:"스틸웰 박물관",z:"重庆史迪威博物馆",a:"重庆市渝中区嘉陵新路63号",img:"real_stilwell",h:"09:00~17:00",d:"2차 세계대전 때 미국 장군 스틸웰이 살던 집. 어링공원, 리즈바 쪽에 있어요"},
+{id:"zeng50",g:[29.568,106.54666],ga:1,c:"place",n:"저우언라이 옛집 (주공관)",z:"曾家岩50号周公馆",a:"重庆市渝中区中山四路 曾家岩50号",img:"real_zeng50",h:"09:00~16:30 (월요일 휴관일 수 있음)",d:"중산쓰루 끝에 있는 저우언라이가 살던 집. 가로수길 산책하면서 들르기 좋아요. 시간은 글마다 달라요"},
+{id:"guiyuan",g:[29.56551,106.5435],ga:1,c:"place",n:"구이위안 (중산쓰루)",z:"重庆桂园",a:"重庆市渝中区中山四路",img:"real_guiyuan",d:"국민당과 공산당이 회담한 집. 나무가 우거진 중산쓰루 거리에 있어요. 여는 시간은 확인 못 했어요"},
+{id:"baigong",g:[29.57915,106.42813],ga:1,c:"place",n:"바이공관 (옛 감옥)",z:"白公馆",a:"重庆市沙坪坝区歌乐山",img:"real_baigong",p:"무료, 예약 필요",h:"09:00~17:00 (월요일 휴관)",d:"거러산 기슭의 옛 비밀 감옥이고 지금은 전시관. 츠치커우와 같은 구에 있어요"},
+{id:"shaping",g:[29.55281,106.44956],ga:1,c:"place",n:"사핑공원",z:"重庆沙坪公园",img:"real_shaping",d:"호수가 있는 동네 공원. 츠치커우 가는 길에 쉬어 가기 좋아요"},
+{id:"zhaomu",g:[29.62903,106.50335],ga:1,c:"place",n:"자오무산 삼림공원",z:"照母山森林公园",a:"重庆市两江新区金开大道西段88号",img:"real_zhaomu",h:"08:00~18:00",d:"탑이 있는 산속 공원. 매화는 2월이 제철이에요. 사진은 2013년 모습"},
+{id:"central",g:[29.72525,106.57852],ga:1,c:"place",n:"충칭 중앙공원",z:"重庆中央公园",a:"重庆市渝北区",img:"real_central",d:"공항 쪽에 있는 아주 넓은 잔디 공원"},
+{id:"nature",g:[29.83267,106.43676],ga:1,c:"place",n:"충칭자연박물관 (공룡 화석)",z:"重庆自然博物馆",a:"重庆市北碚区金华路398号",img:"real_nature",p:"무료",h:"09:00~17:00 (월요일 휴관일 수 있음)",d:"공룡 화석이 있는 큰 박물관. 시내에서 멀어 반나절은 잡으세요"},
+{id:"fengdu",g:[29.89058,107.72298],ga:1,c:"place",n:"펑두 귀신도시",z:"丰都鬼城名山景区",a:"重庆市丰都县名山镇名山路152号",img:"real_fengdu",p:"약 88위안부터",d:"저승을 꾸며 놓은 산속 사원. 충칭북역에서 고속철로 약 1시간이라 하루를 써야 해요. 사진은 2008년 모습"},
 {id:"robbins",ty:"스테이크",m:"와규, 스테이크",c:"food",k:["양식", "흑진주"],bp:"흑진주 1다이아 (2026)",n:"로빈스 그릴 (리젠트 호텔)",z:"罗宾斯牛排馆(重庆丽晶酒店)",a:"金沙门路66号重庆丽晶酒店2楼（江北嘴财信广场对面）",img:"steak_plate",ex:1,p:"1인 약 853위안",h:"12:00~23:30",d:"리젠트 충칭 호텔의 스테이크하우스. 6년 연속 흑진주 1다이아예요"},
 {id:"yanshe",ty:"훠궈(매운 전골)",m:"와규, 새우완자",c:"food",k:["훠궈", "흑진주"],bp:"흑진주 (2025 목록)",n:"옌서 고급 훠궈 (난빈루)",z:"滟设火锅料理(南滨路店)",a:"南滨路阳光100两江壹号4层",img:"hotpot1",ex:1,p:"1인 약 536위안",h:"17:00~23:30",d:"강변 난빈루의 고급 훠궈집"},
 {id:"shancha",ty:"매콤한 충칭요리",m:"송이 닭고기 순두부, 차슈, 마늘 생선조림",c:"food",k:["사천요리", "흑진주"],bp:"흑진주 (2025 목록)",n:"산차쓰지 (만샹청)",z:"山茶四季(万象城店)",a:"谢家湾正街万象城南区L2、5-6",img:"mapo_tofu",ex:1,p:"1인 약 204위안",h:"10:00~14:00, 17:00~21:00",d:"쇼핑몰 만샹청 안의 고급 요리집"},
@@ -414,4 +431,4 @@ const DELI=[
 ["한국 음식, 편의점",[["김치찌개","泡菜汤","매운 중국 음식에 질렸을 때",""],["돌솥비빔밥","石锅拌饭","한식집에서 많이 팔아요",""],["떡볶이","辣炒年糕","한국식 떡볶이",""],["편의점","便利店","물, 라면, 휴지, 칫솔 같은 것",""]]]];
 const DNOTE=[["프런트에 맡겨 주세요","请放在酒店前台，谢谢！"],["수저 2인분 주세요","请给两份餐具，谢谢！"],["안 맵게 해 주세요","不要辣，谢谢！"],["조금만 맵게 해 주세요","微辣，谢谢！"],["고수 빼 주세요","不要香菜，谢谢！"]];
 // 사진 명소 묶음 (장소 id)
-const SPOT={"야경":["hongya","grandtheatre","nanbin","nanshan","kuixing","hongensi","changjiahui","jiangbeizui","chaotianmen","cruise","yunduan","huixian","tansuo","yihao","liangjianghui","wozai"],"건물, 전철":["liziba","baixiang","cable","raffles","artmuseum","dalitang","huguang","guanghuan","luohan"],"옛 골목":["xiahao","shancheng","shibati","daijia","longmenhao","ciqikou","diyiti","maanshan","kaibu","eling2","beicang"],"카페, 책방":["cloudcafe","swimin","moss","xiahaotea","dede","shanshiji","maque","jiaotong","zhongshu","haoyue","jungge","jinri"],"야경 보며 밥, 술":["lanjue","ersansi","langtu","oneeye","dinglaotou","nanfeng","huangyuming","gesa","taoyuan","pipayuan","yutian","longmen9","liuyishou","beisuo","shansi","shua","bar62","susi"],"자연, 전망":["elingpark","pipashan","longji","wulong","xiannv","dazu","yuanbo","tieshan"]};
+const SPOT={"야경":["hongya","grandtheatre","nanbin","nanshan","kuixing","hongensi","changjiahui","jiangbeizui","chaotianmen","cruise","yunduan","huixian","tansuo","yihao","liangjianghui","wozai"],"건물, 전철":["crown","cathedral","industrial","gugong","gwangbok","liziba","baixiang","cable","raffles","artmuseum","dalitang","huguang","guanghuan","luohan"],"옛 골목":["guiyuan","xiahao","shancheng","shibati","daijia","longmenhao","ciqikou","diyiti","maanshan","kaibu","eling2","beicang"],"카페, 책방":["cloudcafe","swimin","moss","xiahaotea","dede","shanshiji","maque","jiaotong","zhongshu","haoyue","jungge","jinri"],"야경 보며 밥, 술":["lanjue","ersansi","langtu","oneeye","dinglaotou","nanfeng","huangyuming","gesa","taoyuan","pipayuan","yutian","longmen9","liuyishou","beisuo","shansi","shua","bar62","susi"],"자연, 전망":["halfcliff","botanical","fengdu","zhaomu","elingpark","pipashan","longji","wulong","xiannv","dazu","yuanbo","tieshan"]};
