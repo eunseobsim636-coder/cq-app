@@ -126,3 +126,5 @@ a.b{font-weight:600}.b.p{font-weight:700}dialog .ph img{height:236px}
 .rd{color:var(--red,#c8102e);font-weight:700}b.rd{display:block;font-size:16px;margin:2px 0}p.rd{font-size:22px}.row.days{padding-left:20px;padding-right:20px}.days .day{flex:1 0 44px;min-width:44px;padding:9px 2px}
 
 .gt{display:block;font-size:14px;color:var(--sub);font-weight:400;margin-top:2px}.how .rd .zh{font-weight:400}.gx{margin:0 0 10px;line-height:1.55}.gs li{padding-bottom:12px!important}
+.xt{position:sticky;top:0;height:0;z-index:5;text-align:right}.xt button{width:44px;height:44px;margin:-10px -8px 0 0;border:0;border-radius:50%;background:#000a;color:#fff;font-size:18px;line-height:1}dialog .heart{right:auto;left:12px;top:12px}dialog>.xt+:not(.card){padding-right:48px}
+.tp i.rc{padding:0 8px;background:var(--red);font-size:13px}
